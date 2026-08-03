@@ -1,21 +1,21 @@
 # ServiceAccountRequest Custom Resource
 
 Eine ServiceAccountRequest ist eine Kubernetes-Custom-Resource, die einen Producer auffordert, einen Service-Account für einen Consumer zu erstellen.
-Sie ist das Gegenstück zur [ServiceAccountProducer](serviceaccountproducer_cr_de.md): Die Request benennt einen Producer, übergibt optional Parameter, und der [Service-Account-Operator](https://github.com/cloudogu/service-account-operator) ermittelt den passenden Producer, erstellt den Account und schreibt die Zugangsdaten in ein Secret im Namespace der Request.
+Sie ist das Gegenstück zur [ServiceAccountProducer](serviceaccountproducer_cr_de.md): Der Request benennt einen Producer und übergibt optional Parameter. Der [Service-Account-Operator](https://github.com/cloudogu/service-account-operator) ermittelt den passenden Producer, erstellt den Account und schreibt die Zugangsdaten in ein Secret im Namespace des Requests.
 
 Der in `spec.producer` angegebene Name muss mit dem Feld `spec.producer` einer existierenden [ServiceAccountProducer](serviceaccountproducer_cr_de.md) übereinstimmen. Über `spec.params` übergebene Parameter werden gegen die vom jeweiligen Producer definierten `params` validiert.
 
-Die Resource ist namespaced. Ihr Kurzname ist `sare`.
+Die Resource ist namespaced.
 
 ## Consumer und Producer (`spec`)
 
 - `consumer` — Name des anfragenden Dogus oder der Komponente. **Unveränderlich** — kann nach dem Erstellen nicht mehr geändert werden.
-- `consumerType` — Typ des Anfragenden, eines von `Dogu` oder `Component`. Dieser wird benötigt, damit der Operator den Consumer neu starten kann, sobald ein optionaler Account später verfügbar wird. **Unveränderlich** — kann nach dem Erstellen nicht mehr geändert werden.
+- `consumerType` — Typ des Anfragenden: `Dogu` oder `Component`. Dieser wird benötigt, damit der Operator den Consumer neu starten kann, sobald ein optionaler Account später verfügbar wird. **Unveränderlich** — kann nach dem Erstellen nicht mehr geändert werden.
 - `producer` — Name des Producers, der die Request verarbeiten soll. Muss dem Feld `spec.producer` einer [ServiceAccountProducer](serviceaccountproducer_cr_de.md) entsprechen. **Unveränderlich** — kann nach dem Erstellen nicht mehr geändert werden.
 
 ## Parameter (`spec.params`)
 
-- `params` *(optional)* — Map von Parametern, die an den Producer übergeben werden, um zu beeinflussen, wie der Service-Account erstellt wird. Die verfügbaren Parameter werden vom Ziel-Producer über dessen `params.attributes` definiert; Parameter, die der Producer als `required` aufführt, müssen hier übergeben werden. Sowohl Schlüssel als auch Werte sind Zeichenketten.
+- `params` *(optional)* — Map von Parametern, die an den Producer übergeben werden, um zu beeinflussen, wie der Service-Account erstellt wird. Die verfügbaren Parameter werden vom Ziel-Producer über dessen `params.attributes` definiert; Parameter, die der Producer als `required` aufführt, müssen hier übergeben werden. 
 
 ## Rotation (`spec.rotation`)
 
@@ -34,7 +34,7 @@ Die Resource ist namespaced. Ihr Kurzname ist `sare`.
 
 ## Status
 
-Das Status-Subresource wird vom Operator gepflegt und ist schreibgeschützt.
+Der Status wird vom Operator gepflegt und ist schreibgeschützt.
 
 - `conditions` — Standard-Kubernetes-Conditions, die den aktuellen Zustand der Request beschreiben. Der relevante Condition-Typ ist:
   - `ServiceAccountReady` — ob der Service-Account erstellt wurde. Reasons:
@@ -44,14 +44,6 @@ Das Status-Subresource wird vom Operator gepflegt und ist schreibgeschützt.
     - `ProducerNotFound` — der (optionale) Producer ist noch nicht verfügbar
 - `secretRef.name` — Name des Secrets, in das der Service-Account tatsächlich geschrieben wurde
 - `lastRotation` — Zeitstempel der letzten Rotation
-
-Eine Request können Sie wie folgt inspizieren:
-
-```bash
-kubectl get serviceaccountrequests
-# oder über den Kurznamen
-kubectl get sare
-```
 
 ## Beispiele
 

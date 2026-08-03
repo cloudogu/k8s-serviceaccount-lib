@@ -1,11 +1,11 @@
 # ServiceAccountProducer Custom Resource
 
 A ServiceAccountProducer is a Kubernetes custom resource that declares **how** service accounts for a given producer are created.
-It is the counterpart of the [ServiceAccountRequest](serviceaccountrequest_cr_en.md): a request names a producer, and the [service account operator](https://github.com/cloudogu/service-account-operator) uses the matching ServiceAccountProducer to actually create the account and write the result into a secret.
+It is the counterpart of the [ServiceAccountRequest](serviceaccountrequest_cr_en.md): a request names a producer, and the [service account operator](https://github.com/cloudogu/service-account-operator) uses the matching ServiceAccountProducer to create the account and write the result into a secret.
 
-A producer offers one or two creation strategies — an **HTTP** endpoint (`spec.http`) and/or a pod **exec** call (`spec.exec`). At least one of the two must be defined. Each strategy declares the parameters (`params.attributes`) that a request may supply and the values (`return`) that are written back into the consumer's secret.
+A producer offers two creation strategies — an **HTTP** endpoint (`spec.http`) and/or a pod **exec** call (`spec.exec`). At least one of the two must be defined. Each strategy declares the parameters (`params.attributes`) that a request may supply and the values (`return`) that are written back into the consumer's secret.
 
-The resource is namespaced. Its short name is `sapr`.
+The resource is namespaced.
 
 ## Producer name (`spec.producer`)
 
@@ -63,12 +63,6 @@ The status subresource is maintained by the operator and is read-only.
 - `lastExecution` — timestamp of the last time the producer was executed
 
 You can inspect a producer with:
-
-```bash
-kubectl get serviceaccountproducers
-# or using the short name
-kubectl get sapr
-```
 
 ## Examples
 

@@ -1,11 +1,11 @@
 # ServiceAccountProducer Custom Resource
 
 Eine ServiceAccountProducer ist eine Kubernetes-Custom-Resource, die deklariert, **wie** Service-Accounts für einen bestimmten Producer erstellt werden.
-Sie ist das Gegenstück zur [ServiceAccountRequest](serviceaccountrequest_cr_de.md): Eine Request benennt einen Producer, und der [Service-Account-Operator](https://github.com/cloudogu/service-account-operator) nutzt die passende ServiceAccountProducer, um den Account tatsächlich zu erstellen und das Ergebnis in ein Secret zu schreiben.
+Sie ist das Gegenstück zur [ServiceAccountRequest](serviceaccountrequest_cr_de.md). Ein Request benennt einen Producer, und der [Service-Account-Operator](https://github.com/cloudogu/service-account-operator) nutzt die passende ServiceAccountProducer, um den Account zu erstellen und das Ergebnis in ein Secret zu schreiben.
 
-Ein Producer bietet eine oder zwei Erstellungsstrategien an — einen **HTTP**-Endpunkt (`spec.http`) und/oder einen Pod-**Exec**-Aufruf (`spec.exec`). Mindestens eine der beiden muss definiert sein. Jede Strategie deklariert die Parameter (`params.attributes`), die eine Request übergeben darf, sowie die Werte (`return`), die in das Secret des Consumers geschrieben werden.
+Ein Producer bietet zwei Erstellungsstrategien an — einen **HTTP**-Endpunkt (`spec.http`) und/oder einen Pod-**Exec**-Aufruf (`spec.exec`). Mindestens eine der beiden muss definiert sein. Jede Strategie deklariert die Parameter (`params.attributes`), die ein Request übergeben darf, sowie die Werte (`return`), die in das Secret des Consumers geschrieben werden.
 
-Die Resource ist namespaced. Ihr Kurzname ist `sapr`.
+Die Resource ist namespaced. 
 
 ## Producer-Name (`spec.producer`)
 
@@ -38,8 +38,8 @@ Erstellt Service-Accounts durch Ausführen eines Kommandos innerhalb eines Pods 
 `params` beschreibt, welche Parameter eine [ServiceAccountRequest](serviceaccountrequest_cr_de.md) über ihr Feld `spec.params` an den Producer übergeben darf.
 
 - `attributes` — Map der Attribute, die zum Erstellen des Service-Accounts verwendet werden können. Der Map-Schlüssel ist der Attributname; jeder Wert beschreibt das Attribut:
-  - `description` — menschenlesbare Beschreibung des Attributs
-  - `type` — Typ des Attributs, eines von `string`, `boolean` oder `integer` (Standard `string`)
+  - `description` — Beschreibung des Attributs
+  - `type` — Typ des Attributs: `string`, `boolean` oder `integer` (Standard `string`)
   - `enum` *(optional)* — erlaubte Werte, wenn `type` gleich `string` ist
   - `order` *(optional)* — Reihenfolge, in der das Attribut dargestellt werden soll
 - `required` *(optional)* — Liste der Attributnamen, die von der Request übergeben werden müssen
@@ -49,11 +49,11 @@ Erstellt Service-Accounts durch Ausführen eines Kommandos innerhalb eines Pods 
 `return` beschreibt die Werte, die der Producer nach dem Erstellen eines Service-Accounts zurückgibt. Jeder zurückgegebene Wert wird als Schlüssel in das Secret des Consumers geschrieben.
 
 - Der Map-Schlüssel ist der Name des Rückgabewerts (und der Schlüssel, unter dem er im Secret gespeichert wird).
-- `description` — menschenlesbare Beschreibung des Rückgabewerts.
+- `description` — Beschreibung des Rückgabewerts.
 
 ## Status
 
-Das Status-Subresource wird vom Operator gepflegt und ist schreibgeschützt.
+Das Status wird vom Operator gepflegt und ist schreibgeschützt.
 
 - `conditions` — Standard-Kubernetes-Conditions, die den aktuellen Zustand des Producers beschreiben. Der relevante Condition-Typ ist:
   - `Ready` — ob der Producer nutzbar ist. Mögliche Reasons, wenn er nicht bereit ist:
@@ -61,14 +61,6 @@ Das Status-Subresource wird vom Operator gepflegt und ist schreibgeschützt.
     - `ConnectionFailed` — der Endpunkt ist nicht erreichbar (z. B. wegen fehlender Network Policies)
     - `InvalidConfiguration` — die Konfiguration ist ungültig (z. B. der Label-Selector hat keine Pods gefunden)
 - `lastExecution` — Zeitstempel der letzten Ausführung des Producers
-
-Einen Producer können Sie wie folgt inspizieren:
-
-```bash
-kubectl get serviceaccountproducers
-# oder über den Kurznamen
-kubectl get sapr
-```
 
 ## Beispiele
 

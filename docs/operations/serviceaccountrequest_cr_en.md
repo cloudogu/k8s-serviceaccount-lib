@@ -5,7 +5,7 @@ It is the counterpart of the [ServiceAccountProducer](serviceaccountproducer_cr_
 
 The name given in `spec.producer` must match the `spec.producer` field of an existing [ServiceAccountProducer](serviceaccountproducer_cr_en.md). Any parameters passed through `spec.params` are validated against the `params` defined by that producer.
 
-The resource is namespaced. Its short name is `sare`.
+The resource is namespaced. 
 
 ## Consumer and producer (`spec`)
 
@@ -34,7 +34,7 @@ The resource is namespaced. Its short name is `sare`.
 
 ## Status
 
-The status subresource is maintained by the operator and is read-only.
+The status is maintained by the operator and is read-only.
 
 - `conditions` — standard Kubernetes conditions describing the current state of the request. The relevant condition type is:
   - `ServiceAccountReady` — whether the service account has been created. Reasons:
@@ -44,14 +44,6 @@ The status subresource is maintained by the operator and is read-only.
     - `ProducerNotFound` — the (optional) producer is not available yet
 - `secretRef.name` — name of the secret the service account was actually written to
 - `lastRotation` — timestamp of the last rotation
-
-You can inspect a request with:
-
-```bash
-kubectl get serviceaccountrequests
-# or using the short name
-kubectl get sare
-```
 
 ## Examples
 
