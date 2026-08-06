@@ -1,55 +1,77 @@
 # ServiceAccountRequest Custom Resource
 
-Eine ServiceAccountRequest ist eine Kubernetes-Custom-Resource, die einen Producer auffordert, einen Service-Account für einen Consumer zu erstellen.
-Sie ist das Gegenstück zur [ServiceAccountProducer](serviceaccountproducer_cr_de.md): Der Request benennt einen Producer und übergibt optional Parameter. Der [Service-Account-Operator](https://github.com/cloudogu/service-account-operator) ermittelt den passenden Producer, erstellt den Account und schreibt die Zugangsdaten in ein Secret im Namespace des Requests.
+Ein ServiceAccountRequest ist eine Kubernetes-Custom-Resource, die einen Producer auffordert, einen Service-Account für einen Consumer zu erstellen und ist das Gegenstück zum [ServiceAccountProducer](serviceaccountproducer_cr_de.md). Der Request benennt einen Producer und übergibt optional Parameter. Der [Service-Account-Operator](https://github.com/cloudogu/service-account-operator) ermittelt daraufhin den passenden Producer, erstellt den Account und schreibt die Zugangsdaten in ein Secret im Namespace des Requests.
 
-Der in `spec.producer` angegebene Name muss mit dem Feld `spec.producer` einer existierenden [ServiceAccountProducer](serviceaccountproducer_cr_de.md) übereinstimmen. Über `spec.params` übergebene Parameter werden gegen die vom jeweiligen Producer definierten `params` validiert.
+```mermaid
+---
+title: CES-MN
+---
+flowchart TD
+    subgraph "consumerside"
+        consumer["Consumer"]
+        sare["Service Account Request"]
+        consumer -->|deploys|sare
+    end
+
+    subgraph "producerside"
+        sapr["Service Account Producer"]
+        producer["Producer"]
+        producer -->|deploys|sapr
+    end
+    
+    saOp["Service Account Operator"]
+    saOp --->|requests credentials via API|producer
+    producer --->|returns credentials| saOp
+    saOp -->|writes credentials into consumer secret|consumer
+```
+
+Der in `spec.producer` angegebene Name muss mit dem Feld `spec.producer` einer existierenden [ServiceAccountProducer-CR](serviceaccountproducer_cr_de.md) übereinstimmen. Über `spec.params` übergebene Parameter werden gegen die vom jeweiligen Producer definierten `params` validiert.
 
 Die Resource ist namespaced.
 
 ## Consumer und Producer (`spec`)
 
-- `consumer` — Name des anfragenden Dogus oder der Komponente. **Unveränderlich** — kann nach dem Erstellen nicht mehr geändert werden.
-- `consumerType` — Typ des Anfragenden: `Dogu` oder `Component`. Dieser wird benötigt, damit der Operator den Consumer neu starten kann, sobald ein optionaler Account später verfügbar wird. **Unveränderlich** — kann nach dem Erstellen nicht mehr geändert werden.
-- `producer` — Name des Producers, der die Request verarbeiten soll. Muss dem Feld `spec.producer` einer [ServiceAccountProducer](serviceaccountproducer_cr_de.md) entsprechen. **Unveränderlich** — kann nach dem Erstellen nicht mehr geändert werden.
+- `consumer`: Name des anfragenden Dogus oder der Komponente. Der Name ist **unveränderlich** und kann nach dem Erstellen nicht mehr geändert werden.
+- `consumerType`: Typ des Anfragenden: `Dogu` oder `Component`. Dieser wird benötigt, damit der Operator den Consumer neu starten kann, sobald ein optionaler Account später verfügbar wird. Er ist **unveränderlich** und kann nach dem Erstellen nicht mehr geändert werden.
+- `producer`: Name des Producers, der den Request verarbeiten soll. Muss dem Feld `spec.producer` einer [ServiceAccountProducer-CR](serviceaccountproducer_cr_de.md) entsprechen. Er ist **unveränderlich** und kann nach dem Erstellen nicht mehr geändert werden.
 
 ## Parameter (`spec.params`)
 
-- `params` *(optional)* — Map von Parametern, die an den Producer übergeben werden, um zu beeinflussen, wie der Service-Account erstellt wird. Die verfügbaren Parameter werden vom Ziel-Producer über dessen `params.attributes` definiert; Parameter, die der Producer als `required` aufführt, müssen hier übergeben werden. 
+- `params` *(optional)*: Map von Parametern, die an den Producer übergeben werden, um zu beeinflussen, wie der Service-Account erstellt wird. Die verfügbaren Parameter werden vom Producer über dessen `params.attributes` definiert. Parameter, die der Producer als `required` aufführt, müssen hier übergeben werden. 
 
 ## Rotation (`spec.rotation`)
 
-- `rotation` *(optional)* — konfiguriert die periodische Neuerstellung des Service-Accounts.
-  - `enabled` — ob die Rotation aktiviert ist (Standard `false`)
-  - `rotation` — Zeitplan, nach dem der Account neu erstellt wird, angegeben als Cron-Ausdruck (z. B. `0 3 * * *`) oder als vordefiniertes Makro (`@daily`, `@weekly`, `@monthly`, `@hourly`, `@yearly`/`@annually`). Erforderlich, wenn `enabled` gleich `true` ist.
+- `rotation` *(optional)*: Konfiguriert die periodische Neuerstellung des Service-Accounts.
+  - `enabled`: Gibt an, ob die Rotation aktiviert ist (Standard `false`)
+  - `rotation`: Zeitplan, nach dem der Account neu erstellt wird, angegeben als Cron-Ausdruck (z. B. `0 3 * * *`) oder als vordefiniertes Makro (`@daily`, `@weekly`, `@monthly`, `@hourly`, `@yearly`/`@annually`). Erforderlich, wenn `enabled` gleich `true` ist.
 
-## Ziel-Secret (`spec.secretRef`)
+## Secret-Referenz (`spec.secretRef`)
 
-- `secretRef` *(optional)* — Ziel-Secret, in das der erzeugte Service-Account geschrieben wird.
-  - `secretRef.name` — Name des Secrets. Wird `secretRef` weggelassen, wird der Account in ein Secret geschrieben, das wie die ServiceAccountRequest-Resource benannt ist. Das tatsächlich verwendete Secret wird in `status.secretRef` gemeldet.
+- `secretRef` *(optional)*: Ziel-Secret, in das der erzeugte Service-Account geschrieben wird.
+  - `secretRef.name`: Name des Secrets. Wird `secretRef` weggelassen, wird der Account in ein Secret geschrieben, das wie die ServiceAccountRequest-Ressource benannt ist. Das tatsächlich verwendete Secret wird in `status.secretRef` gemeldet.
 
 ## Optionale Requests (`spec.optional`)
 
-- `optional` *(optional)* — ob die Request optional ist (Standard `false`). Ist der Wert `true` und der benannte Producer noch nicht verfügbar, wird die Request erneut versucht, anstatt fehlzuschlagen, und der Consumer wird (neu) gestartet, sobald der Account erstellt werden kann.
+- `optional` *(optional)*: Gibt an ob der Request optional ist (Standard `false`). Ist der Wert `true` und der benannte Producer nicht verfügbar, wird der Request erneut versucht, anstatt fehlzuschlagen. Der Consumer wird (neu) gestartet, sobald der Account erstellt werden k.
 
 ## Status
 
 Der Status wird vom Operator gepflegt und ist schreibgeschützt.
 
-- `conditions` — Standard-Kubernetes-Conditions, die den aktuellen Zustand der Request beschreiben. Der relevante Condition-Typ ist:
-  - `ServiceAccountReady` — ob der Service-Account erstellt wurde. Reasons:
-    - `ServiceAccountCreated` — der Account wurde erfolgreich erstellt
-    - `ServiceAccountFailed` — die Erstellung ist während des HTTP-Aufrufs oder Exec fehlgeschlagen
-    - `InvalidParameters` — die Spec-Validierung ist fehlgeschlagen (z. B. ein erforderlicher Parameter fehlt)
-    - `ProducerNotFound` — der (optionale) Producer ist noch nicht verfügbar
-- `secretRef.name` — Name des Secrets, in das der Service-Account tatsächlich geschrieben wurde
-- `lastRotation` — Zeitstempel der letzten Rotation
+- `conditions`: Standard-Kubernetes-Conditions, die den aktuellen Zustand des Requests beschreiben. Der relevante Condition-Typ ist:
+  - `ServiceAccountReady`: Gibt an ob der Service-Account erstellt wurde. Mögliche `Reason`:
+    - `ServiceAccountCreated`: Der Account wurde erfolgreich erstellt
+    - `ServiceAccountFailed`: Die Erstellung ist während des HTTP-Aufrufs oder Exec fehlgeschlagen
+    - `InvalidParameters`: Die Spec-Validierung ist fehlgeschlagen (z. B. weil ein erforderlicher Parameter fehlt)
+    - `ProducerNotFound`: Der (optionale) Producer ist nicht verfügbar
+- `secretRef.name`: Name des Secrets, in das der Service-Account tatsächlich geschrieben wurde
+- `lastRotation`: Zeitstempel der letzten Rotation
 
 ## Beispiele
 
-### Minimale Request
+### Minimaler Request
 
-Fordert einen Service-Account vom Producer `nexus` für das Dogu `grafana` an. Die Zugangsdaten werden in ein Secret namens `grafana` (der Name der Request) geschrieben.
+Fordert einen Service-Account vom Producer `nexus` für das Dogu `grafana` an. Die Zugangsdaten werden in ein Secret namens `grafana` (der Name des Requests) geschrieben.
 
 ```yaml
 apiVersion: k8s.cloudogu.com/v2
@@ -65,7 +87,7 @@ spec:
 
 ### Request mit Parametern
 
-Übergibt Parameter an den Producer. Die Parameternamen und erlaubten Werte werden vom Ziel-Producer über dessen `params.attributes` definiert (siehe [ServiceAccountProducer — HTTP-Producer mit Parametern](serviceaccountproducer_cr_de.md#http-producer-mit-parametern)).
+Übergibt Parameter an den Producer. Die Parameternamen und erlaubten Werte werden vom Producer über dessen `params.attributes` definiert (siehe [ServiceAccountProducer — HTTP-Producer mit Parametern](serviceaccountproducer_cr_de.md#http-producer-mit-parametern)).
 
 ```yaml
 apiVersion: k8s.cloudogu.com/v2
@@ -101,9 +123,9 @@ spec:
     rotation: "0 3 * * *"
 ```
 
-### Optionale Request mit eigenem Ziel-Secret
+### Optionaler Request mit eigener Secret-Referenz
 
-Markiert die Request als optional, sodass sie erneut versucht wird, falls der Producer noch nicht verfügbar ist, und schreibt die Zugangsdaten in ein Secret namens `grafana-nexus-credentials` statt in das Standard-Secret.
+Markiert den Request als optional, sodass die Erstellung erneut versucht wird, falls der Producer nicht verfügbar ist. Die Zugangsdaten werden in ein Secret namens `grafana-nexus-credentials` geschrieben.
 
 ```yaml
 apiVersion: k8s.cloudogu.com/v2
