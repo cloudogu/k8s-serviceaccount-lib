@@ -75,7 +75,7 @@ Erstellt Service-Accounts durch Ausführen eines Kommandos innerhalb eines Pods 
 
 ## Status
 
-Das Status in Form von `conditions` wird vom Operator gepflegt und ist schreibgeschützt. Die `conditions` beschreiben den aktuellen Zustand des Producers. Folgende `conditions` existieren mit den jeweiligen `Reason`:
+Der Status in Form von `conditions` wird vom Operator gepflegt und ist schreibgeschützt. Die `conditions` beschreiben den aktuellen Zustand des Producers. Folgende `conditions` existieren mit den jeweiligen `Reason`:
 
 - `Ready`: Gibt an, ob die Ressource erfolgreich bearbeitet wurde, falls nicht könnten folgende `Reason` die Ursache sein:
   - `AuthSecretNotFound`: Das über `spec.http.authSecret` referenzierte Secret existiert nicht 
