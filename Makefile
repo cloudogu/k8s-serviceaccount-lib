@@ -2,7 +2,7 @@
 PROJECT_NAME=k8s-serviceaccount-lib
 ARTIFACT_ID=k8s-serviceaccount-crd
 APPEND_CRD_SUFFIX=false
-VERSION=2.0.1
+VERSION=2.1.0
 
 MAKEFILES_VERSION=10.10.0
 
