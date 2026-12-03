@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Added
 - Operations documentation for the `ServiceAccountRequest` and `ServiceAccountProducer` CRDs (English and German)
+- [#9] Constants for the `k8s.cloudogu.com/deletion-policy` annotation
 
 ## [v2.0.1] - 2026-06-19
 ### Fixed

@@ -4,6 +4,15 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
+const (
+	// DeletionPolicyAnnotationKey defines the annotation key for the deletion policy.
+	DeletionPolicyAnnotationKey = "k8s.cloudogu.com/deletion-policy"
+	// DeletionPolicyKeepServiceAccountValue defines the value for the deletion policy annotation to keep the service account.
+	// Keeping the service account means that the service account is not deleted in the producer when the service account request is deleted.
+	// The service account secret is still deleted to force rotation when the service account request is recreated.
+	DeletionPolicyKeepServiceAccountValue = "keep-service-account"
+)
+
 type ServiceAccountRequestConsumerType string
 
 const (
