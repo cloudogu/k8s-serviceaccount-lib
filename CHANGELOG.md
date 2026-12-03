@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v2.1.0] - 2026-12-03
+### Added
+- Operations documentation for the `ServiceAccountRequest` and `ServiceAccountProducer` CRDs (English and German)
+- [#9] Constants for the `k8s.cloudogu.com/deletion-policy` annotation
+
 ## [v2.0.1] - 2026-06-19
 ### Fixed
 - Bump the Kubernetes CRD API version of `ServiceAccountRequest` and `ServiceAccountProducer` from `k8s.cloudogu.com/v1` to `k8s.cloudogu.com/v2`.
